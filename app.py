@@ -6,41 +6,124 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 # Konfigurasi halaman
-st.set_page_config(page_title="Sistem Analisis Saham", layout="wide")
+st.set_page_config(
+    page_title="StockSense Analytics",
+    page_icon="📈",
+    layout="wide",
+    initial_sidebar_state="collapsed"  # Sidebar tertutup di HP
+)
 
-# Custom CSS Dark Theme
+# Custom CSS Dark Theme + Responsive
 st.markdown("""
 <style>
+    /* Background */
     .stApp {
         background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
     }
+    
+    /* Sidebar */
     section[data-testid="stSidebar"] {
         background-color: #1a1a2e;
     }
+    
+    /* Metric */
     div[data-testid="stMetricValue"] {
         font-size: 28px;
         font-weight: bold;
         color: #00ff88;
     }
+    
+    /* Tombol */
     .stButton>button {
         background: linear-gradient(90deg, #00ff88, #00b4d8);
         color: #000;
         font-weight: bold;
         border-radius: 10px;
-        padding: 12px 20px;
+        padding: 15px 20px;
         border: none;
         width: 100%;
         font-size: 16px;
+        touch-action: manipulation;  /* Biar responsif di HP */
     }
+    
     .stButton>button:hover {
         transform: scale(1.02);
         transition: 0.3s;
     }
-    h1, h2, h3 {
-        color: #ffffff;
+    
+    /* Teks */
+    h1, h2, h3 { color: #ffffff; }
+    p { color: #cccccc; }
+    
+    /* Input text lebih besar (biar gampang diketik di HP) */
+    input[type="text"] {
+        font-size: 16px !important;
+        padding: 12px !important;
     }
-    p {
-        color: #cccccc;
+    
+    /* Select box lebih besar */
+    .stSelectbox select {
+        font-size: 16px !important;
+        padding: 12px !important;
+    }
+    
+    /* ============================================ */
+    /* RESPONSIVE - TAMPILAN ANDROID/HP */
+    /* ============================================ */
+    
+    @media screen and (max-width: 768px) {
+        h1 {
+            font-size: 28px !important;
+        }
+        
+        h2 {
+            font-size: 20px !important;
+        }
+        
+        div[data-testid="column"] {
+            width: 50% !important;
+            flex: 0 0 50% !important;
+        }
+        
+        section[data-testid="stSidebar"] {
+            width: 100% !important;
+        }
+        
+        .stButton>button {
+            padding: 18px !important;
+            font-size: 18px !important;
+        }
+        
+        .stApp {
+            padding: 10px !important;
+        }
+        
+        .js-plotly-plot {
+            height: 400px !important;
+        }
+    }
+    
+    @media screen and (max-width: 480px) {
+        h1 {
+            font-size: 22px !important;
+        }
+        
+        h2 {
+            font-size: 18px !important;
+        }
+        
+        div[data-testid="column"] {
+            width: 100% !important;
+            flex: 0 0 100% !important;
+        }
+        
+        div[data-testid="stMetricValue"] {
+            font-size: 20px !important;
+        }
+        
+        .js-plotly-plot {
+            height: 300px !important;
+        }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -88,7 +171,7 @@ if analisa:
                 with col1:
                     harga = df['Close'].iloc[-1]
                     format_harga = f"Rp {harga:,.0f}" if ".JK" in ticker else f"$ {harga:.2f}"
-                    st.metric("💰 Harga Saat Ini", format_harga)
+                    st.metric("💰 Harga", format_harga)
                 with col2:
                     st.metric("📦 Volume", f"{df['Volume'].iloc[-1]:,}")
                 with col3:
@@ -167,7 +250,8 @@ if analisa:
                     showlegend=False,
                     paper_bgcolor='rgba(0,0,0,0)',
                     plot_bgcolor='rgba(0,0,0,0)',
-                    xaxis_rangeslider_visible=False
+                    xaxis_rangeslider_visible=False,
+                    dragmode="pan"  # Bisa di-drag di HP
                 )
                 fig.update_xaxes(gridcolor='rgba(255,255,255,0.1)')
                 fig.update_yaxes(gridcolor='rgba(255,255,255,0.1)')
@@ -220,7 +304,7 @@ else:
     with col2:
         st.markdown("""
         <div style="text-align: center; padding: 50px 20px; background: rgba(255,255,255,0.05); border-radius: 20px;">
-            <p style="font-size: 100px; margin: 0;">📈</p>
+            <p style="font-size: 80px; margin: 0;">📈</p>
             <h2 style="margin: 20px 0;">Siap Menganalisis Saham</h2>
             <p style="color: #888;">Masukkan kode saham di sidebar dan klik tombol analisis</p>
             <p style="color: #555; font-size: 14px;">Contoh: BBCA.JK • TLKM.JK • ASII.JK • AAPL • TSLA</p>
